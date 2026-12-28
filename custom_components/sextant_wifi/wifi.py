@@ -268,6 +268,39 @@ def suggest(store: dict, tracker: str, names: dict | None = None) -> tuple:
     return ranked[0][2], round(min(1.0, lead / (2 * MATCH_MIN_LEAD)), 2), "co-location"
 
 
+# The word on a person when Wi-Fi could not be read: no word either way, which is not "gone". Text, so that the core and
+# the add-on have the same one.
+UNREAD = "unread"
+# How long an unavailable tracker is waited for when another of that person's works and says they are not home: a
+# controller that is back restores its trackers within seconds of each other. Below the core's WIFI_GRACE_S (60 s) with a
+# cycle to spare: past that the events settle first, and a real departure is told five minutes later still.
+UNAVAILABLE_S = 45.0
+
+
+def unread(store: dict, since: dict, states, cands: dict, assigned: dict, taken, names: dict, now: float) -> set:
+    """The people with a tracker that is unavailable: its controller is out of reach, so it cannot say they left.
+
+    Only a router's known client counts, and not a stale entry of one that has a working entry. ``assigned`` has the
+    trackers picked by hand and the learned ones that work. An unavailable learned one is looked up here, being no
+    candidate: Home Assistant drops all its attributes but the name. One that stays unavailable beside a working one (a
+    watch no longer in use) counts for UNAVAILABLE_S only: then the working one's word is the word. ``since`` is when each
+    such wait began, {(person, tracker): time}: kept up to date here, and by the caller from cycle to cycle.
+    """
+    macs, gone = {c["mac"] for c in cands.values() if c["mac"]}, {}
+    for e, state, attrs in states:
+        known = (store.get("clients") or {}).get(e) if state == "unavailable" else None
+        if known is not None and known.get("mac") not in macs:
+            gone[e] = attrs.get("friendly_name")
+    owners = [(person, a["entity"]) for person, mine in assigned.items() for a in mine]
+    working = {person for person, e in owners if e in cands}
+    waits = [(person, e) for person, e in owners if e in gone]
+    waits += [(suggest({**store, "names": {e: name}}, e, names)[0], e) for e, name in gone.items() if e not in taken]
+    beside = {wait: since.get(wait, now) for wait in waits if wait[0] in working}
+    since.clear()
+    since.update(beside)
+    return {wait[0] for wait in waits if wait[0] and now - beside.get(wait, now) <= UNAVAILABLE_S}
+
+
 # --- access points on the plan ------------------------------------------------
 #
 # The Edit page places access points on the floor plan. Nothing positions

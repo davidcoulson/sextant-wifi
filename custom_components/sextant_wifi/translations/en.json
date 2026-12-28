@@ -2,27 +2,27 @@
   "config": {
     "step": {
       "user": {
-        "title": "Sextant Wi-Fi",
-        "description": "Add Sextant Wi-Fi, which uses what your UniFi controller knows of the phones: home or away, a floor hint and a signal map. It needs Sextant, and there is nothing to fill in."
+        "title": "Sextant: Wi-Fi",
+        "description": "Add Sextant: Wi-Fi, which uses what your UniFi controller knows of the phones: home or away, a floor hint and a signal map. It needs Sextant, and there is nothing to fill in."
       }
     }
   },
   "issues": {
     "needs_missing": {
-      "title": "Sextant Wi-Fi needs {name}",
+      "title": "Sextant: Wi-Fi needs {name}",
       "description": "{name} is not set up, or it is disabled. Install it from the Marketplace if it is not there yet ([its page on GitHub]({url})), then add or enable it under Settings > Devices & services."
     },
     "needs_too_old": {
-      "title": "Sextant Wi-Fi needs a newer {name}",
-      "description": "Sextant Wi-Fi needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
+      "title": "Sextant: Wi-Fi needs a newer {name}",
+      "description": "Sextant: Wi-Fi needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
     },
     "needs_not_loaded": {
-      "title": "Sextant Wi-Fi needs a restart",
-      "description": "Sextant Wi-Fi needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
+      "title": "Sextant: Wi-Fi needs a restart",
+      "description": "Sextant: Wi-Fi needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
     },
     "needs_too_new": {
-      "title": "Sextant Wi-Fi needs an update",
-      "description": "{name} {installed} is newer than this version of Sextant Wi-Fi can work with. Update Sextant Wi-Fi from the Marketplace."
+      "title": "Sextant: Wi-Fi needs an update",
+      "description": "{name} {installed} is newer than this version of Sextant: Wi-Fi can work with. Update Sextant: Wi-Fi from the Marketplace."
     }
   }
 }

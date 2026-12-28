@@ -1,6 +1,6 @@
 {
   "domain": "sextant_wifi",
-  "name": "Sextant Wi-Fi",
+  "name": "Sextant: Wi-Fi",
   "after_dependencies": [
     "sextant",
     "unifi"
@@ -21,5 +21,5 @@
     "numpy>=1.26.4"
   ],
   "single_config_entry": true,
-  "version": "2026.12.28.2"
+  "version": "2026.12.29.1"
 }

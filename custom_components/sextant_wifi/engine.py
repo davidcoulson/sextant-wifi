@@ -32,6 +32,7 @@ TUNING = [("Floors", "floor_proximity_near_m", {
 # view: {"candidates", "aps": {mac: {"name", "floor", "room", "area_id", "floor_id"}},
 # "assigned": {person: {"entity", "how", "confidence"}}, "people": {person: wifi dict}}.
 _wifi_store = wifi_mod.new_store()
+_unavailable_since = {}   # {(person, tracker): time}, for wifi.unread; not saved
 # The Wi-Fi signal map (heat.py): samples pooled per metre cell, saved on its own.
 _wifi_heat = heat_mod.new_store()
 _wifi_heat_tick = 0.0
@@ -442,13 +443,15 @@ def _wifi_cycle(hass, layout, by_person):
         person, conf, why = wifi_mod.suggest(_wifi_store, tracker, names)
         if person is not None:
             assigned.setdefault(person, []).append({"entity": tracker, "how": why, "confidence": conf})
-    return {"candidates": cands, "aps": aps, "assigned": assigned, "names": names, "people": set(people)}
+    unread = wifi_mod.unread(_wifi_store, _unavailable_since, states, cands, assigned, taken, names, time.time())
+    return {"candidates": cands, "aps": aps, "assigned": assigned, "names": names, "people": set(people), "unread": unread}
 
 
 def _wifi_for(person, view, skip=()):
     """The person's Wi-Fi word this cycle: {"entity", "home", "ap", "ap_name",
     "floor", "room", "area_id", "floor_id", "odds"} from the first of their
-    trackers that is home (a phone before a watch is just list order), or None."""
+    trackers that is home (a phone before a watch is just list order), or None. UNREAD when none is and one is
+    unavailable (wifi.unread), but not to who asks without some of them: ``skip`` is for what the others say."""
     for a in (view.get("assigned") or {}).get(person) or []:
         c = (view.get("candidates") or {}).get(a["entity"])
         if not c or not c["home"] or a["entity"] in skip:
@@ -460,7 +463,7 @@ def _wifi_for(person, view, skip=()):
                 "area_id": info.get("area_id") if room == info.get("room") else None,
                 "floor_id": info.get("floor_id") if floor == info.get("floor") else None,
                 "odds": wifi_mod.floor_odds(_wifi_store, ap, info.get("floor"))}
-    return None
+    return wifi_mod.UNREAD if not skip and person in (view.get("unread") or ()) else None
 
 
 def begin(hass, layout, by_person) -> dict:

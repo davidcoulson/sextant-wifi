@@ -6,7 +6,7 @@ PARENT = "sextant"
 PARENT_NAME = "Sextant"
 PARENT_URL = "https://github.com/davidcoulson/sextant"
 # shortcut: a guess at the release that brings the interface link.py names; set it to that release before publishing.
-MIN_SEXTANT = "2026.12.28.2"
+MIN_SEXTANT = "2026.12.29.1"
 INTERFACES = (1,)
 # The classes a pet's things have (the core's rooms.py): a pet owns no phone.
 PET_CLASSES = frozenset({"cat", "dog", "paw"})
