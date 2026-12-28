@@ -1,0 +1,6 @@
+{
+  "name": "Sextant Wi-Fi",
+  "zip_release": true,
+  "filename": "sextant_wifi.zip",
+  "homeassistant": "2026.10.0"
+}
