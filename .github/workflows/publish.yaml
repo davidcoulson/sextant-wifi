@@ -1,13 +1,13 @@
 # For the install repository, committed there by hand with validate.yaml: publishing never touches .github.
-# It takes the add-on from Sextant's public repository and publishes it here, with this repository's own built-in token,
-# so no secret is stored anywhere. The work is done by Sextant's tools/publish_addon.sh, as it is at the ref.
+# It takes the add-on from PitterPatter's public repository and publishes it here, with this repository's own built-in token,
+# so no secret is stored anywhere. The work is done by PitterPatter's tools/publish_addon.sh, as it is at the ref.
 name: Publish
 
 on:
   workflow_dispatch:
     inputs:
       ref:
-        description: The Sextant release to publish (empty for the newest); for a dry run also a branch or a full commit
+        description: The PitterPatter release to publish (empty for the newest full one); for a dry run also a branch or a full commit
         type: string
       dry_run:
         description: Only build it, and keep the tree and the zip as an artifact
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   choose:
-    name: Choose the Sextant ref
+    name: Choose the PitterPatter ref
     runs-on: ubuntu-latest
     outputs:
       ref: ${{ steps.choose.outputs.ref }}
@@ -39,21 +39,38 @@ jobs:
         env:   # as data: never pasted into the script
           REF: ${{ inputs.ref }}
           DRY_RUN: ${{ inputs.dry_run }}
-          GH_TOKEN: ${{ github.token }}   # only to read Sextant's public releases
+          GH_TOKEN: ${{ github.token }}   # only to read public releases, PitterPatter's and the ones here
         run: |
-          # The newest full release: GitHub leaves drafts and pre-releases out of this.
-          [ -n "$REF" ] || REF="$(gh api repos/davidcoulson/sextant/releases/latest --jq .tag_name)"
           allowed='^20[0-9]{2}(\.(0|[1-9][0-9]?)){2}\.(0|[1-9][0-9]*)$'
+          if [ -z "$REF" ]; then
+            # The newest full release: GitHub leaves drafts and pre-releases out of this. A pre-release needs its name.
+            REF="$(gh api repos/davidcoulson/pitterpatter/releases/latest --jq .tag_name)"
+            # A newer pre-release here is ahead of it: nothing to do until the next full release, so no failure a day.
+            ahead="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq '.[0] | select(.prerelease) | .tag_name')"
+            if [ "$DRY_RUN" != true ] && [[ "$ahead" =~ $allowed && "$REF" =~ $allowed && "$ahead" != "$REF" ]] \
+              && [ "$(printf '%s\n' "$ahead" "$REF" | sort -V | tail -n 1)" = "$ahead" ]; then
+              echo "::notice::The pre-release $ahead here is newer than PitterPatter's newest full release, $REF: nothing to publish"
+              exit 0
+            fi
+            # A release from before Sextant was renamed has this add-on under its old name, and its script refuses this
+            # repository: nothing to do until the next full release, so no failure a day. Only when the old name is
+            # seen there: anything else goes on, and fails as it did.
+            if [ "$DRY_RUN" != true ] && [[ "$REF" =~ $allowed ]] \
+              && gh api "repos/davidcoulson/pitterpatter/contents/addons/sextant_wifi?ref=$REF" --silent 2> /dev/null; then
+              echo "::notice::PitterPatter's newest full release, $REF, is from before it was renamed: nothing to publish"
+              exit 0
+            fi
+          fi
           [ "$DRY_RUN" != true ] || allowed='^[A-Za-z0-9][A-Za-z0-9._/-]*$'
-          [[ "$REF" =~ $allowed ]] || { echo "::error::Not a Sextant release tag; a branch or a commit needs a dry run"; exit 1; }
+          [[ "$REF" =~ $allowed ]] || { echo "::error::Not a PitterPatter release tag; a branch or a commit needs a dry run"; exit 1; }
           if [ "$DRY_RUN" != true ]; then
             # The commit is what gets approved, as a tag can be moved. Found before the release is looked at, and the
             # script checks that the tag still points at it.
-            commit="$(gh api "repos/davidcoulson/sextant/commits/tags/$REF" --jq .sha)"
-            [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Sextant has no tag $REF"; exit 1; }
+            commit="$(gh api "repos/davidcoulson/pitterpatter/commits/tags/$REF" --jq .sha)"
+            [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::PitterPatter has no tag $REF"; exit 1; }
             # Here as well as in the script, which comes from the release itself.
-            [ "$(gh release view "$REF" -R davidcoulson/sextant --json isDraft,isPrerelease \
-              --jq '.isDraft or .isPrerelease')" = false ] || { echo "::error::$REF is not a full Sextant release"; exit 1; }
+            [ "$(gh release view "$REF" -R davidcoulson/pitterpatter --json isDraft --jq .isDraft)" = false ] \
+              || { echo "::error::$REF is not a published PitterPatter release"; exit 1; }
             echo "commit=$commit" >> "$GITHUB_OUTPUT"
           fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
@@ -65,12 +82,12 @@ jobs:
     if: ${{ inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Sextant
+      - name: Checkout PitterPatter
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: davidcoulson/sextant
+          repository: davidcoulson/pitterpatter
           ref: ${{ needs.choose.outputs.ref }}
-          path: sextant
+          path: pitterpatter
           fetch-depth: 0   # the commits the add-on was published from
           persist-credentials: false
 
@@ -86,9 +103,9 @@ jobs:
         env:
           REF: ${{ needs.choose.outputs.ref }}
         run: |
-          [ -f sextant/tools/publish_addon.sh ] \
-            || { echo "::error::Sextant $REF predates add-on publishing: it has no tools/publish_addon.sh"; exit 1; }
-          sextant/tools/publish_addon.sh sextant_wifi "$REF" install --dry-run
+          [ -f pitterpatter/tools/publish_addon.sh ] \
+            || { echo "::error::PitterPatter $REF predates add-on publishing: it has no tools/publish_addon.sh"; exit 1; }
+          pitterpatter/tools/publish_addon.sh pitterpatter_wifi "$REF" install --dry-run
 
       - name: Keep the build as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -100,19 +117,19 @@ jobs:
   publish:
     name: Publish
     needs: choose
-    if: ${{ !inputs.dry_run }}
+    if: ${{ !inputs.dry_run && needs.choose.outputs.ref }}
     runs-on: ubuntu-latest
     permissions:
       contents: write   # to push the add-on here and create its release
     outputs:
       commit: ${{ steps.publish.outputs.commit }}
     steps:
-      - name: Checkout Sextant
+      - name: Checkout PitterPatter
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: davidcoulson/sextant
+          repository: davidcoulson/pitterpatter
           ref: ${{ needs.choose.outputs.commit }}   # the approved commit, never a name that can move
-          path: sextant
+          path: pitterpatter
           fetch-depth: 0   # the commits the add-on was published from
           persist-credentials: false
 
@@ -131,9 +148,9 @@ jobs:
           COMMIT: ${{ needs.choose.outputs.commit }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f sextant/tools/publish_addon.sh ] \
-            || { echo "::error::Sextant $REF predates add-on publishing: it has no tools/publish_addon.sh"; exit 1; }
-          sextant/tools/publish_addon.sh sextant_wifi "$REF" install "$COMMIT"
+          [ -f pitterpatter/tools/publish_addon.sh ] \
+            || { echo "::error::PitterPatter $REF predates add-on publishing: it has no tools/publish_addon.sh"; exit 1; }
+          pitterpatter/tools/publish_addon.sh pitterpatter_wifi "$REF" install "$COMMIT"
 
   # A push made with the built-in token starts no other workflow, so Validate is called. Also when the run found the
   # add-on published already: the run that published it may have broken off before this.
