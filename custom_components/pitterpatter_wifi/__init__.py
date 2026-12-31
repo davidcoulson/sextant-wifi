@@ -1,7 +1,7 @@
-"""Sextant: Wi-Fi, an add-on to Sextant.
+"""PitterPatter: Wi-Fi, an add-on to PitterPatter.
 
-It imports nothing from Sextant: it asks the object in hass.data["sextant"]["api"], fetched anew each time (link.py),
-so a reload of Sextant's code never leaves it holding the old one.
+It imports nothing from PitterPatter: it asks the object in hass.data["pitterpatter"]["api"], fetched anew each time (link.py),
+so a reload of PitterPatter's code never leaves it holding the old one.
 """
 import json
 import logging
@@ -15,7 +15,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from . import commands, engine, link, requires, resources  # here: a first import in a coroutine blocks the event loop
-from .const import DOMAIN, INTERFACES, MIN_SEXTANT, PARENT, PARENT_NAME, PARENT_URL
+from .const import DOMAIN, INTERFACES, MIN_PITTERPATTER, PARENT, PARENT_NAME, PARENT_URL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ def _parent_entries(hass) -> list:
 
 
 async def check_parent(hass) -> bool:
-    """Whether a Sextant this add-on can use is running; when not, Repairs says what to do about it."""
+    """Whether a PitterPatter this add-on can use is running; when not, Repairs says what to do about it."""
     link.bind(hass)
     # Read first, so nothing changes between the verdict and what the caller does with it.
     on_disk = await hass.async_add_executor_job(
@@ -38,20 +38,20 @@ async def check_parent(hass) -> bool:
     entries, api = _parent_entries(hass), link.api()
     if not entries:
         state = "missing"
-    # By its state, not the flag "sextant_reloading": that is still set when hot_reload fires.
+    # By its state, not the flag "pitterpatter_reloading": that is still set when hot_reload fires.
     elif not any(entry.state is ConfigEntryState.LOADED for entry in entries):
         return False   # starting, or failed, which Home Assistant shows itself: the notice stays as it is
     elif api is not None and api.interface > max(INTERFACES):
         state = "too_new"
     elif (api is None or api.interface not in INTERFACES or not link.ready(api)
-          or requires.verdict(True, api.release, MIN_SEXTANT) != "ok"):
+          or requires.verdict(True, api.release, MIN_PITTERPATTER) != "ok"):
         have = requires.parse_version(on_disk)
         # The update is there but the old code still runs: updating again would not help.
-        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_SEXTANT) else "too_old"
+        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_PITTERPATTER) else "too_old"
     else:
         state = "ok"
     return requires.report(hass, domain=DOMAIN, needs=PARENT, name=PARENT_NAME, url=PARENT_URL, state=state,
-                           installed=on_disk if api is None else api.release, minimum=MIN_SEXTANT)
+                           installed=on_disk if api is None else api.release, minimum=MIN_PITTERPATTER)
 
 
 def _clear_marketplace_restart(hass) -> None:
@@ -70,7 +70,7 @@ async def _save_heat(hass) -> None:
 
 
 class PresenceSource:
-    """What Sextant asks of Wi-Fi: in its person cycle, and at its own saves of the signal map and runtime state."""
+    """What PitterPatter asks of Wi-Fi: in its person cycle, and at its own saves of the signal map and runtime state."""
 
     begin = staticmethod(engine.begin)
     word = staticmethod(engine._wifi_for)
@@ -97,7 +97,7 @@ class PresenceSource:
 
 
 def _register(hass, api, entry, removers: list) -> None:
-    """Hand Sextant everything it asks Wi-Fi for. Each call gives back a remover, run when the entry unloads."""
+    """Hand PitterPatter everything it asks Wi-Fi for. Each call gives back a remover, run when the entry unloads."""
     def keep(remove) -> None:
         removers.append(remove)   # for a setup that fails: that one is never unloaded
         entry.async_on_unload(remove)   # a second call does nothing
@@ -112,15 +112,16 @@ def _register(hass, api, entry, removers: list) -> None:
     keep(api.register_hook(DOMAIN, "floor_cells", engine.floor_cells))
     keep(api.register_hook(DOMAIN, "presence", PresenceSource()))   # and is handed what was learned before it came
     keep(api.register_hook(DOMAIN, "payload", lambda what: engine.payload(hass, what)))
-    keep(api.register_command("sextant/person/wifi/set", commands.person_set))
-    keep(api.register_command("sextant/wifi/heat", commands.heat))
-    keep(api.register_command("sextant/wifi/heat/clear", commands.heat_clear))
+    keep(api.register_command("pitterpatter/person/wifi/set", commands.person_set))
+    keep(api.register_command("pitterpatter/wifi/heat", commands.heat))
+    keep(api.register_command("pitterpatter/wifi/heat/clear", commands.heat_clear))
 
 
 async def async_setup_entry(hass, entry) -> bool:
-    """Set up, or wait for Sextant: Home Assistant tries again by itself."""
+    """Set up, or wait for PitterPatter: Home Assistant tries again by itself."""
     if not await check_parent(hass):
-        raise ConfigEntryNotReady("Waiting for a Sextant that this version can use; if Sextant is running, see Repairs")
+        raise ConfigEntryNotReady("Waiting for a PitterPatter that this version can use; if PitterPatter is running, see Repairs")
+    await hass.data["pitterpatter"]["api"].take_over(DOMAIN, entry)   # an install from before the rename: its entry's devices and entities
     _clear_marketplace_restart(hass)
 
     async def _check_again() -> None:
@@ -131,7 +132,7 @@ async def async_setup_entry(hass, entry) -> bool:
     @callback
     def _on_entry_change(change, changed) -> None:
         """Any integration's config entry was added, removed or changed state."""
-        # An ordinary reload of Sextant passes through these states; a disabled one stays there.
+        # An ordinary reload of PitterPatter passes through these states; a disabled one stays there.
         if changed.domain == PARENT and (change is not ConfigEntryChange.UPDATED or changed.disabled_by
                                          or changed.state not in (ConfigEntryState.NOT_LOADED, *_HALFWAY)):
             entry.async_create_background_task(hass, _check_again(), f"{DOMAIN} check {PARENT}")
@@ -154,7 +155,7 @@ async def async_setup_entry(hass, entry) -> bool:
         raise ConfigEntryNotReady(f"Could not read the Wi-Fi signal map: {err}") from err
     api = link.api()
     if api is None or api.interface not in INTERFACES:   # gone, or another one, while this waited
-        raise ConfigEntryNotReady("Waiting for Sextant")
+        raise ConfigEntryNotReady("Waiting for PitterPatter")
     removers = []
     try:
         _register(hass, api, entry, removers)

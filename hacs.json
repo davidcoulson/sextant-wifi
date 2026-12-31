@@ -1,6 +1,6 @@
 {
-  "name": "Sextant: Wi-Fi",
+  "name": "PitterPatter: Wi-Fi",
   "zip_release": true,
-  "filename": "sextant_wifi.zip",
+  "filename": "pitterpatter_wifi.zip",
   "homeassistant": "2026.10.0"
 }

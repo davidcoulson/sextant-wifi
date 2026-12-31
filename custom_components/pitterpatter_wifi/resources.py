@@ -1,4 +1,4 @@
-"""The browser modules: the Wi-Fi parts of Sextant's panel."""
+"""The browser modules: the Wi-Fi parts of PitterPatter's panel."""
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
@@ -20,6 +20,6 @@ async def async_load(hass, entry, version: str) -> None:
         # Without a login, as every static path: only this folder.
         await hass.http.async_register_static_paths([StaticPathConfig(path, str(_FRONTEND), True)])
         served.add(path)
-    module = f"{path}/sextant-wifi.js"
+    module = f"{path}/pitterpatter-wifi.js"
     add_extra_js_url(hass, module)
     entry.async_on_unload(lambda: remove_extra_js_url(hass, module))

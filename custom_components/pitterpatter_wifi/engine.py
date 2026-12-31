@@ -141,8 +141,8 @@ def _wifi_access_points_uncached(hass, layout, macs):
 
     One placed on the plan (the Edit page's Wi-Fi tool) is on that floor, in
     the room it was placed in. Otherwise it is placed by the HA area its
-    device is in: the Sextant room linked to that area when there is one,
-    else the Sextant floor linked to the area's HA floor."""
+    device is in: the PitterPatter room linked to that area when there is one,
+    else the PitterPatter floor linked to the area's HA floor."""
     out = {}
     wanted = {wifi_mod._mac_key(m) for m in macs if m} - {None}
     if not wanted:
@@ -389,7 +389,7 @@ def _unifi_trackers(asked):
 def _wifi_cycle(hass, layout, by_person):
     """This cycle's Wi-Fi view (see _wifi_now): the client trackers, the
     access points, and which tracker is whose - the People card's table
-    first, Sextant's own suggestion where it has none."""
+    first, PitterPatter's own suggestion where it has none."""
     states = link.device_trackers()
     # The access points are whatever some client is on, plus any router
     # tracker that is a Ubiquiti device itself (UniFi tracks its own access
@@ -471,7 +471,7 @@ def begin(hass, layout, by_person) -> dict:
     The person cycle adds each person's Wi-Fi word to its "by_person"."""
     global _wifi_now
     _wifi_now = {"by_person": {}}   # what everybody reads when the view cannot be built
-    view = _wifi_cycle(hass, layout, by_person)   # a failure goes to Sextant, which must not take it for "nobody home"
+    view = _wifi_cycle(hass, layout, by_person)   # a failure goes to PitterPatter, which must not take it for "nobody home"
     view["by_person"] = {}
     _wifi_now = view
     return view
@@ -564,7 +564,7 @@ def learn(person, view, presence, best, now) -> None:
 
 
 def layout_extras(hass) -> dict:
-    """What Sextant adds to sextant/layout/get for the page: "wifi" for the People card and "access_points", every one
+    """What PitterPatter adds to pitterpatter/layout/get for the page: "wifi" for the People card and "access_points", every one
     the UniFi controller knows, for the Edit page to place (None while no UniFi hub is set up)."""
     try:
         wifi = {
@@ -591,5 +591,5 @@ def positions_extras() -> dict:
 
 
 def payload(hass, what: str) -> dict:
-    """The add-on's fields of what the pages get, for Sextant's "payload" hook."""
+    """The add-on's fields of what the pages get, for PitterPatter's "payload" hook."""
     return layout_extras(hass) if what == "layout" else positions_extras()

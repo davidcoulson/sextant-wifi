@@ -1,4 +1,4 @@
-// The Wi-Fi signal map over Live's plan (sextant-addons.js, liveOverlays), and its legend.
+// The Wi-Fi signal map over Live's plan (pitterpatter-addons.js, liveOverlays), and its legend.
 import { register } from "./register.js";
 import { hslRgb, signalColour } from "./colour.js";
 
@@ -153,7 +153,7 @@ function create({ lit: { html, nothing }, ui, host }) {
 
   async function load() {
     const mine = ++asks, band = bandOf(host.options);
-    const r = await host.callWS({ type: "sextant/wifi/heat", floor, field: true, ...(band ? { band } : {}) });
+    const r = await host.callWS({ type: "pitterpatter/wifi/heat", floor, field: true, ...(band ? { band } : {}) });
     // Switched off, asked again (another floor, scale or band) or another band picked, while it was on its way.
     if (stopped || mine !== asks || band !== bandOf(host.options)) return;
     answer = r;
@@ -247,7 +247,7 @@ function create({ lit: { html, nothing }, ui, host }) {
 }
 
 register("liveOverlays", {
-  id: "wifi_heat", order: 10, admin: true, create,
+  id: "wifi_heat", order: 10, admin: true, expert: true, create,
   toggle: { option: "wifi_heat", label: "Signal", icon: "mdi:wifi-strength-3",
     tip: "The Wi-Fi signal map: how strong the signal is in each square metre, or which access point clients are on there, measured from the proxies and the people's phones and watches" },
 });

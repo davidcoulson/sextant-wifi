@@ -1,7 +1,7 @@
-// The Edit page's Wi-Fi tool (sextant-addons.js "tools").
+// The Edit page's Wi-Fi tool (pitterpatter-addons.js "tools").
 import { register } from "./register.js";
-import { optionMatcher } from "./sextant-find.js";
-import { byMac } from "./sextant-layer-wifi.js";
+import { optionMatcher } from "./pitterpatter-find.js";
+import { byMac } from "./pitterpatter-layer-wifi.js";
 
 function create({ lit: { html, nothing }, ui: { uiButton, uiSelect }, editor }) {
   const finds = new WeakMap();   // access point -> what was typed in its picker's Find box
@@ -91,7 +91,7 @@ function create({ lit: { html, nothing }, ui: { uiButton, uiSelect }, editor }) 
         <div class="muted small">${item.mac}</div>
         ${clients.length ? html`<div class="small">Phones and watches on it now: ${clients.join(", ")}</div>` : nothing}
         ${floors.length && total ? html`<div class="small">Where people are when their phone is on it: ${floors.slice(0, 3).map(([n, c]) => `${n} ${Math.round((100 * c) / total)} %`).join(", ")}${floors[0][0] !== f.name && floors[0][1] / total >= 0.6 ? html` <span class="warn">- mostly ${floors[0][0]}, not ${f.name}: is it on the right floor?</span>` : nothing}</div>` : nothing}
-        <div class="muted small">Nothing positions by an access point. Placed, it tells the Wi-Fi floor hint which floor and room it is on until Sextant has learned where it reaches. The signal it gives is on the Live page's Signal map.</div>
+        <div class="muted small">Nothing positions by an access point. Placed, it tells the Wi-Fi floor hint which floor and room it is on until PitterPatter has learned where it reaches. The signal it gives is on the Live page's Signal map.</div>
         <div class="row"><span class="grow"></span>${uiButton({ label: "Delete", kind: "danger", onClick: () => editor.remove() })}</div>
       </div>`;
     },

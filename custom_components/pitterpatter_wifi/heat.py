@@ -1,7 +1,7 @@
 """The Wi-Fi signal map: what each spot in the house actually gets.
 
 The UniFi controller reports, for every wireless client, the signal its
-access point hears from it (dBm) and which access point that is. Sextant
+access point hears from it (dBm) and which access point that is. PitterPatter
 knows where some of those clients are: the BLE proxies on Wi-Fi are placed
 on the plan, and a phone or a watch has a BLE fix most of the time it is
 home. Each such reading is a sample - this floor, this spot, this access

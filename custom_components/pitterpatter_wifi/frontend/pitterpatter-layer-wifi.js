@@ -1,4 +1,4 @@
-// The Wi-Fi access points on the map, and the selected phone's or watch's line to its own, as layers (sextant-addons.js).
+// The Wi-Fi access points on the map, and the selected phone's or watch's line to its own, as layers (pitterpatter-addons.js).
 import { register } from "./register.js";
 
 const AP_SIZE = 10;              // a Wi-Fi access point's marker
@@ -41,7 +41,7 @@ function draw(ctx, m) {
 }
 
 register("layers", {
-  id: "access_points", order: 20, place: "plan", modes: ["live", "edit"], draw,
+  id: "access_points", order: 20, place: "plan", modes: ["live", "edit"], expert: true, draw,
   live: ({ data }) => byMac(data),
   list: "access_points", kind: "ap", radius: () => AP_SIZE * 1.3, itemId: (ap) => ap.mac, hit: "before",
   toggle: { option: "access_points", label: "Wi-Fi", icon: "mdi:wifi",
@@ -73,7 +73,7 @@ function link({ positions, data, floor, selected: ent, scrubbed }) {
 }
 
 register("layers", {
-  id: "wifi_link", order: 10, place: "lines", modes: ["live"], live: link,
+  id: "wifi_link", order: 10, place: "lines", modes: ["live"], expert: true, live: link,
   draw(ctx, m) {
     const w = m.data, k = m.k, [tx, ty] = m.thing.cords;
     if (!w || w.ent !== m.thing.ent || !Number.isFinite(w.x) || !Number.isFinite(w.y)) return;

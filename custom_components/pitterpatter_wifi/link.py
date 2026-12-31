@@ -1,5 +1,5 @@
-"""The only module that reaches Sextant: hass.data["sextant"]["api"], fetched anew at every use, so a reload of
-Sextant's code never leaves this holding the old one."""
+"""The only module that reaches PitterPatter: hass.data["pitterpatter"]["api"], fetched anew at every use, so a reload of
+PitterPatter's code never leaves this holding the old one."""
 
 # What the api must have for this add-on to run.
 NEEDS = ("tuning", "sections", "layout_version", "state", "device_trackers", "tap", "edit_sections", "register_hook",
@@ -14,8 +14,8 @@ def bind(hass) -> None:
 
 
 def api():
-    """Sextant's interface while it is set up, else None."""
-    return ((_hass.data.get("sextant") if _hass is not None else None) or {}).get("api")
+    """PitterPatter's interface while it is set up, else None."""
+    return ((_hass.data.get("pitterpatter") if _hass is not None else None) or {}).get("api")
 
 
 def ready(found) -> bool:
@@ -53,7 +53,7 @@ def _rings(shape):
 
 
 def _inside(x, y, ring) -> bool:
-    """Sextant's own ray cast (_point_in_ring), so a cell on a wall keeps the room it had."""
+    """PitterPatter's own ray cast (_point_in_ring), so a cell on a wall keeps the room it had."""
     inside = False
     n = len(ring)
     for i in range(n):
@@ -82,7 +82,7 @@ def device_trackers():
 
 
 def reads(name, default=None):
-    """Sextant's recorder tap around a read of this add-on's, under the name the core's group had."""
+    """PitterPatter's recorder tap around a read of this add-on's, under the name the core's group had."""
     def wrap(fn):
         def call(*args):
             return api().tap("reads", name, fn, default=default)(*args)

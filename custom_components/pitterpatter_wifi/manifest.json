@@ -1,0 +1,28 @@
+{
+  "domain": "pitterpatter_wifi",
+  "name": "PitterPatter: Wi-Fi",
+  "after_dependencies": [
+    "pitterpatter",
+    "unifi"
+  ],
+  "categories": [
+    "presence_location.network_presence"
+  ],
+  "codeowners": [
+    "@davidcoulson"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/davidcoulson/pitterpatter",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/davidcoulson/pitterpatter/issues",
+  "requirements": [
+    "numpy>=1.26.4"
+  ],
+  "single_config_entry": true,
+  "version": "2026.12.31.4"
+}

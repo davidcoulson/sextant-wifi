@@ -1,5 +1,5 @@
-"""The three websocket commands. Sextant keeps their schemas and the admin check; these do the work.
-A ValueError is a refusal: Sextant sends it to the caller."""
+"""The three websocket commands. PitterPatter keeps their schemas and the admin check; these do the work.
+A ValueError is a refusal: PitterPatter sends it to the caller."""
 import logging
 
 from .const import DOMAIN

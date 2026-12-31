@@ -1,13 +1,13 @@
-// The Proxies page's Wi-Fi signal by room (sextant-addons.js, proxySections).
+// The Proxies page's Wi-Fi signal by room (pitterpatter-addons.js, proxySections).
 import { register } from "./register.js";
 
 function create({ lit: { html, nothing }, ui, host }) {
-  let h = null;   // the last answer of sextant/wifi/heat
+  let h = null;   // the last answer of pitterpatter/wifi/heat
   let turn = 0;   // counts loads and stops: an answer to an earlier one is dropped
 
   async function load() {
     const mine = ++turn;
-    const r = await host.hass.callWS({ type: "sextant/wifi/heat", field: true }).catch(() => null);
+    const r = await host.hass.callWS({ type: "pitterpatter/wifi/heat", field: true }).catch(() => null);
     if (mine !== turn) return;
     h = r;
     host.refresh();
@@ -17,7 +17,7 @@ function create({ lit: { html, nothing }, ui, host }) {
     const mine = turn;
     if (!(await ui.confirmAsync("Start the Wi-Fi signal map over? Every sample so far is dropped. Do this after moving or replacing access points.", { ok: "Start over", danger: true }))) return;
     if (mine !== turn) return;   // the page went while the question stood
-    const r = await host.callWS({ type: "sextant/wifi/heat/clear" });
+    const r = await host.callWS({ type: "pitterpatter/wifi/heat/clear" });
     if (!r) return;   // callWS has said what went wrong; the samples are still there
     ui.toast(host, "Wi-Fi signal map cleared");
     if (mine === turn) await load();
@@ -33,7 +33,7 @@ function create({ lit: { html, nothing }, ui, host }) {
     const offsets = Object.entries(h.bias || {}).filter(([, v]) => Math.abs(v) >= 0.5);
     return html`<section class="card">
       <h3>Wi-Fi signal by room</h3>
-      <p class="small muted">What phones, watches and the proxies on the Wi-Fi actually get, where Sextant has placed them: the median of each room's one-metre squares, weakest first. It is the signal to the access point each one is on. The map itself is on the Live page (the Wi-Fi signal switch).</p>
+      <p class="small muted">What phones, watches and the proxies on the Wi-Fi actually get, where PitterPatter has placed them: the median of each room's one-metre squares, weakest first. It is the signal to the access point each one is on. The map itself is on the Live page (the Wi-Fi signal switch).</p>
       ${rooms.length ? html`<div class="wrap"><table class="p-5">
         <tr><th>Room</th><th class="num">Median</th><th class="num">Weakest</th><th>Mostly on</th><th class="num">Squares</th></tr>
         ${rooms.map((r) => html`<tr><td>${r.room} <span class="muted small">${r.floor}<span class="ponly"> · ${r.cells} sq</span></span></td><td class="num nowrap">${dbmPill(r.dbm)}</td><td class="num nowrap">${ui.fmtNum(r.worst, 0)} dBm</td><td>${h.aps?.[r.ap] || r.ap}</td><td class="num">${r.cells}</td></tr>`)}

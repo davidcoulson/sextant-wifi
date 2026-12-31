@@ -3,7 +3,7 @@ still joined to a home access point, so they are home", then GPS.
 
 Home Assistant's UniFi Network integration (and any router integration that
 sets ``ap_mac``) gives a device_tracker per Wi-Fi client with the access
-point it is associated to. Sextant does not need to be told which tracker
+point it is associated to. PitterPatter does not need to be told which tracker
 is whose phone, nor where each access point reaches: it learns both from
 its own BLE truth. Every cycle a person is placed by BLE, the access point
 their phone is on gets that floor and room added to its footprint, and
@@ -372,7 +372,7 @@ def access_points(devices, registry=None) -> list:
 
     ``registry`` is {mac: {"name", "area_id"}} from the HA device registry:
     the name the user gave the device there wins over the controller's, as it
-    does everywhere else in Sextant. Switches, gateways and cameras are not
+    does everywhere else in PitterPatter. Switches, gateways and cameras are not
     access points and are left out; so is anything without a usable MAC.
     """
     registry = registry if isinstance(registry, dict) else {}

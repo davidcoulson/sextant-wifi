@@ -1,4 +1,4 @@
-// Two colour helpers, copied from the core's sextant-map.js: an add-on imports nothing from the core's versioned path.
+// Two colour helpers, copied from the core's pitterpatter-map.js: an add-on imports nothing from the core's versioned path.
 export function signalColour(dbm, alpha = 1) {
   const t = Math.max(0, Math.min(1, (Number(dbm) + 80) / 30));
   return `hsla(${Math.round(t * 125)}, 72%, 46%, ${alpha})`;
