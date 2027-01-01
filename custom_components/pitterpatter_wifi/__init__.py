@@ -4,6 +4,7 @@ It imports nothing from PitterPatter: it asks the object in hass.data["pitterpat
 so a reload of PitterPatter's code never leaves it holding the old one.
 """
 import json
+import contextlib
 import logging
 from pathlib import Path
 
@@ -107,6 +108,12 @@ def _register(hass, api, entry, removers: list) -> None:
         hass.async_create_task(_save_heat(hass))
 
     keep(api.register_tuning(DOMAIN, engine.TUNING))
+    def floor_renamed(old, new) -> None:
+        engine._wifi_floor_renamed(old, new)
+        hass.async_create_task(_save_heat(hass))
+
+    with contextlib.suppress(ValueError):   # a PitterPatter from before floors could be renamed
+        keep(api.register_hook(DOMAIN, "floor_renamed", floor_renamed))
     keep(api.register_hook(DOMAIN, "floor_factors", engine._wifi_floor_factors))
     keep(api.register_hook(DOMAIN, "floor_moved", floor_moved))
     keep(api.register_hook(DOMAIN, "floor_cells", engine.floor_cells))

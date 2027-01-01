@@ -499,6 +499,15 @@ async def save_heat(hass) -> None:
     await _heat_store(hass).async_save(_wifi_heat)
 
 
+def _wifi_floor_renamed(old, new):
+    """The signal map's cells and what each access point was learned to mean, under the floor's new name."""
+    if cells := _wifi_heat.get("cells"):
+        _wifi_heat["cells"] = {(f"{new}{k[len(old):]}" if k.rsplit("|", 2)[0] == old else k): v for k, v in cells.items()}
+    for fp in (_wifi_store.get("aps") or {}).values():
+        if old in (fp.get("floors") or {}):
+            fp["floors"] = {new if f == old else f: n for f, n in fp["floors"].items()}
+
+
 def _wifi_floor_moved(floor):
     """The signal map's cells are squares of the floor's old frame: dropped."""
     cells = _wifi_heat.get("cells") or {}
