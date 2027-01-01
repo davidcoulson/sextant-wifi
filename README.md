@@ -108,12 +108,12 @@ things:
   floor and room it stands for are the ones it is placed in, else the HA area its
   device is in.
 - **It is on the map.** The Live page draws placed access points (the **Wi-Fi**
-  switch in Map look, with **Expert** on) as round blue markers with the Wi-Fi fan in them, so they
+  switch under **Advanced** in Map look) as round blue markers with the Wi-Fi fan in them, so they
   are not mistaken for proxies. Point at one, or tap it on a phone, for its name
   and client count. An offline access point is red, and one the controller no
   longer lists (replaced or removed) is orange.
 
-With **Expert** and **Signal lines** on, a phone or watch also gets a dashed line to the access
+With **Signal lines** on, a phone or watch also gets a dashed line to the access
 point it is joined to, when its owner's Wi-Fi tracker of the same kind is on an
 access point placed on the floor shown.
 
@@ -124,7 +124,7 @@ point is ignored: watches stay on one long after leaving it.
 
 ## Wi-Fi signal map
 
-The **Signal** switch in Map look on the Live page (admins only, with **Expert** on) colours the
+The **Signal** switch in Map look on the Live page (admins only, under **Advanced**) colours the
 plan in one-metre squares by what the Wi-Fi is actually like there. The readings
 are what the UniFi controller reports for each wireless client: the signal its
 access point hears from it, in dBm. They are placed where PitterPatter knows the
